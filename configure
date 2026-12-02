@@ -4,6 +4,7 @@ read -rp 'Template: ' TEMPLATE_NAME
 read -rp 'Hostname: ' HOST_NAME
 read -rp 'Username: ' USER_NAME
 read -rp 'User description: ' USER_DESC
+read -rp 'Virtual machine? (0=N/A, 1=VirtualBox)' VM
 cat > ./nixos/instance.nix <<EOF
 {
     template = "${TEMPLATE_NAME}";
@@ -12,6 +13,7 @@ cat > ./nixos/instance.nix <<EOF
         name = "${USER_NAME}";
         description = "${USER_DESC}";
     };
+    vm = "{$VM}";
 }
 EOF
 exit 0

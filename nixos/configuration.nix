@@ -6,6 +6,7 @@
         ## Fundamentals
         ./initializations.nix
         ./hardware-configuration.nix ## Run `nixos-generate-config` to update this file.
+        ./units/guest.nix
 
         ## Pre-install configs
         "./subsystems/localization.nix"
