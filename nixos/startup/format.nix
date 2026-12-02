@@ -21,10 +21,10 @@
                 main = {
                     name = "Main";
                     type = "BF00";
-                    size = "100%"; #TODO: Check whether this leaves space for GPT backup sectors.  If not, set to "-20480".
+                    size = "100%"; ## This does leave space for GPT backup sectors.
                     content = {
                         type = "zfs";
-                        pool = "rpool";
+                        pool = "nix-pool";
                     };
                 };
             };
@@ -57,26 +57,34 @@
                     format = "vfat";
                     mountpoint = "/boot/efi";
                     mountOptions = [
-                        "iocharset=utf8" "tz=UTC" ## Will not be used by Windows, so we might as well make it maximally Linux-friendly.
+                        "utf8" "tz=UTC" ## Will not be used by Windows, so we might as well make it maximally Linux-friendly.
                         "sync" "flush" ## FAT has no journalling, so all writes should be done synchronously to help ensure data integrity.  Write issues here can prevent booting!
                         "lazytime" "noatime"
+                        "umask=0077"
+                        "nosuid" "nodev" "noexec"
                     ];
                 };
             };
         };
+
+        ################################################################################
+        ## ZFS DEFINITIONS                                                            ##
+        ################################################################################
+
         zpool = {
-            rpool = {
+            "nix-pool" = {
                 type = "zpool";
                 mode = "mirror";
                 mountpoint = "none";
                 mountOptions = [ "lazytime" ];
                 options = {
-                    ashift = 12; ## ashift=12 is 4096, appropriate for Advanced Format drives, which is basically everything these days.
+                    ashift = "12"; ## ashift=12 is 4096, appropriate for Advanced Format drives, which is basically everything these days.
 
                     autoexpand = "on";  ## Automatically expands the pool to use available space.
                     # autoreplace = "on"; ## Automatically replaces failed drives with newly inserted ones.
                 };
                 rootFsOptions = {
+                    mountpoint = "none";
 
                     atime = "off"; ## `atime` causes data duplication on read after snapshots.
                     compression = "on";  ## Recommended on; effectively no performance hit for free space savings.  Default value is LZ4.
@@ -86,84 +94,98 @@
                     aclinherit = "passthrough"; ## Doesn't affect POSIX ACLs, but can be needed for non-POSIX ones to work as intended.
                     aclmode = "passthrough";    ## Setting is supposedly ignored by ZoL.
 
-                    xattr = "sa";       ## Helps performance, but makes xattrs Linux-specific.
+                    xattr = "sa";       ## Helps performance.
                     dnodesize = "auto"; ## Helpful when using xattr=sa
 
                     redundant_metadata = "most"; ## This reduces metadata redundancy, which is appropriate when mirroring.
-                    checksum = "skein"; ## More-secure than the default, which is "fletcher4"; however, this comes at a performance penalty. Datasets for which data integrity is unimportant should use the default instead.
 
                     encryption = "aes-256-gcm";
                     keyformat = "passphrase";
                     keylocation = "prompt";
 
-                    mountpoint = "none";
-
                     "com.sun:auto-snapshot" = "false"; ## Not sure that we need this.
                 };
-                postCreateHook = "zfs snapshot rpool@blank";
+                postCreateHook = "zfs snapshot nix-pool@blank";
 
                 datasets = {
                     "reservation" = {
                         type = "zfs_fs";
-                        mountpoint = "none";
+                        mountpoint = null;
                         options = {
-                            checksum = "fletcher4";
-                            reservation = "100G"; #TODO: Dynamically set this to 10% of disk capacity.
+                            mountpoint = "none";
+                            canmount = "off";
+                            "org.openzfs.systemd:ignore" = "on";
+                            "com.sun:auto-snapshot" = "false";
                         };
-                        mountOptions = [ "lazytime" ];
-                        postCreateHook = "zfs snapshot rpool/system@blank";
+                        postCreateHook = ''
+                            poolSize="$(zpool list -Hp -o size nix-pool)"
+                            zfs set reservation="$((poolSize / 10))" nix-pool/reservation
+                        ''; #NOTE: Must be manually re-run if the pool is expanded.
                     };
                     "system" = {
                         type = "zfs_fs";
+                        mountOptions = [
+                            "lazytime"
+                        ];
                         mountpoint = "/";
-                        options = { checksum = "fletcher4"; };
-                        mountOptions = [ "lazytime" ];
-                        postCreateHook = "zfs snapshot rpool/system@blank";
-                    };
-                    "system/boot" = {
-                        type = "zfs_fs";
-                        mountpoint = "/boot";
-                        mountOptions = [ "lazytime" ];
-                        postCreateHook = "zfs snapshot rpool/system/boot@blank";
-                    };
-                    "system/var" = {
-                        type = "zfs_fs";
-                        mountpoint = "/var";
-                        mountOptions = [ "lazytime" ];
-                        postCreateHook = "zfs snapshot rpool/system/var@blank";
+                        options = {
+                            mountpoint = "/";
+                            "org.openzfs.systemd:ignore" = "on"; ## Is `neededForBoot`.
+                            "com.sun:auto-snapshot" = "true";
+                        };
+                        postCreateHook = "zfs snapshot nix-pool/system@blank";
                     };
                     "nix" = {
                         type = "zfs_fs";
+                        mountOptions = [
+                            "lazytime"
+                        ];
                         mountpoint = "/nix";
-                        mountOptions = [ "lazytime" ];
-                        postCreateHook = "zfs snapshot rpool/nix@blank";
+                        options = {
+                            mountpoint = "/nix";
+                            "org.openzfs.systemd:ignore" = "on"; ## Is `neededForBoot`.
+                            "com.sun:auto-snapshot" = "true";
+                        };
+                        postCreateHook = "zfs snapshot nix-pool/nix@blank";
                     };
                     "persist" = {
                         type = "zfs_fs";
+                        mountOptions = [
+                            "lazytime"
+                        ];
                         mountpoint = "/.persist";
-                        mountOptions = [ "lazytime" ];
-                        options = { "com.sun:auto-snapshot" = "true"; };
-                        postCreateHook = "zfs snapshot rpool/persist@blank";
+                        options = {
+                            mountpoint = "/.persist";
+                            "org.openzfs.systemd:ignore" = "on"; ## Is `neededForBoot`.
+                            "com.sun:auto-snapshot" = "true";
+                        };
+                        postCreateHook = "zfs snapshot nix-pool/persist@blank";
                     };
                     "persist/home" = {
                         type = "zfs_fs";
+                        mountOptions = [
+                            "lazytime"
+                        ];
                         mountpoint = "/home";
-                        mountOptions = [ "lazytime" ];
                         options = {
+                            mountpoint = "/home";
+                            "org.openzfs.systemd:ignore" = "off";
                             "com.sun:auto-snapshot" = "true";
-                            # relatime = "on"; ## Uncomment if you *really* need access times for some reason.
                         };
-                        postCreateHook = "zfs snapshot rpool/persist/home@blank";
+                        postCreateHook = "zfs snapshot nix-pool/persist/home@blank";
                     };
                     "persist/srv" = {
                         type = "zfs_fs";
+                        mountOptions = [
+                            "lazytime"
+                        ];
                         mountpoint = "/srv";
-                        mountOptions = [ "lazytime" ];
                         options = {
+                            mountpoint = "/srv";
+                            "org.openzfs.systemd:ignore" = "off";
                             "com.sun:auto-snapshot" = "true";
-                            # atime = "on"; ## Uncomment if you run an FTP server and need access times.
                         };
-                        postCreateHook = "zfs snapshot rpool/persist/srv@blank";
+                        postCreateHook = "zfs snapshot nix-pool/persist/srv@blank";
                     };
                 };
             };
@@ -177,7 +199,7 @@
             "/tmp" = {
                 fsType = "tmpfs";
                 mountOptions = [
-                    "size=128M" ## The largest `/tmp` I've seen was around half this.
+                    "size=20%"
                     "nosuid" "mode=1777" ## `/tmp` requires special permissions.
                     "lazytime" "noatime"
                 ];

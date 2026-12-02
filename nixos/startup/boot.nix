@@ -2,6 +2,7 @@
 {config, pkgs, lib, ...}: {
     #TODO:  ZFSBootMenu in ESP
     boot.supportedFilesystems.zfs = true;
+    boot.zfs.forceImportRoot = false;
     boot.zfs.removeLinuxDRM = true;
     boot.zfs.requestEncryptionCredentials = true;
     #TODO:  systemd-boot for ZFS

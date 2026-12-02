@@ -9,6 +9,7 @@ cat > ./nixos/instance.nix <<EOF
 {
     template = "${TEMPLATE_NAME}";
     hostname = "${HOST_NAME}";
+    hostid = "${od -An -N4 -tx1 /dev/urandom | tr -d ' \n'}";
     user = {
         name = "${USER_NAME}";
         description = "${USER_DESC}";

@@ -8,6 +8,9 @@
         ACTION=="add|change", KERNEL=="nvme1n1", ATTR{queue/scheduler}="noop"
     '';
 
+    ## We're using `zfs-mount-generator`.
+    systemd.services.zfs-mount.enable = false;
+
     #WARN: btrfs and zfs do poorly with access time updates, which actually trigger a full CoW, which can dramatically increase space usage if the files in-question have previously been snapshotted!  Accordingly, `atime` and `relatime` should *not* be used on btrfs or zfs if you plan to make use of snapshotting.
     #NOTE: `lazytime` affects `mtime` and `ctime`, too -- not just `atime`.  Accordingly, it can still be beneficial in tandem with `noatime`.
     fileSystems = {

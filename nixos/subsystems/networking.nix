@@ -3,6 +3,7 @@
 
     ## Hosts settings
     networking.hostName = instance.hostname;
+    networking.hostId = instance.hostid;
     #TODO: Define `/etc/hosts`
 
     ## Ability to network
