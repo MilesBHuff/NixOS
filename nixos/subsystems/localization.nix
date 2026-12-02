@@ -1,5 +1,5 @@
 #!/usr/bin/env nix eval -f
-{config, pkgs, lib, var, ...}: {
+{config, pkgs, lib, ...}: {
     i18n.defaultLocale = "en_US.UTF-8";
     i18n.supportedLocales = [
         i18n.defaultLocale

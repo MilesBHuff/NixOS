@@ -1,7 +1,7 @@
 #!/usr/bin/env nix eval -f
-{config, pkgs, lib, var, ...}: {
+{config, pkgs, lib, ...}: {
     #TODO:  ZFSBootMenu in ESP
-    boot.zfs.enabled = true;
+    boot.supportedFilesystems.zfs = true;
     boot.zfs.removeLinuxDRM = true;
     boot.zfs.requestEncryptionCredentials = true;
     #TODO:  systemd-boot for ZFS

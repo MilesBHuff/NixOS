@@ -1,5 +1,5 @@
 #!/usr/bin/env nix eval -f
-{config, pkgs, lib, var, ...}: {
+{config, pkgs, lib, ...}: {
     system.stateVersion = "24.05"; ## The version of NixOS you are using.
     imports = [
         "./initializations.nix"
@@ -8,7 +8,9 @@
         "./subsystems/localization.nix"
         "./subsystems/time.nix"
         "./subsystems/networking.nix"
-        "./subsystems/audio.nix"
+        "./subsystems/audio/service.nix"
+        "./subsystems/audio/midi.nix"
+        "./subsystems/audio/playback.nix"
         "./subsystems/printing.nix"
         "./subsystems/desktop.nix"
         "./subsystems/packages.nix"

@@ -1,5 +1,5 @@
 #!/usr/bin/env nix eval -f
-{config, pkgs, lib, var, ...}:
+{config, pkgs, lib, ...}:
 
 let
     ## Helper functions
@@ -360,6 +360,6 @@ in {
         };
         decoder = {
             hq-mode = true;
-        }
+        };
     };
 };

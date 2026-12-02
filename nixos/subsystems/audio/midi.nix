@@ -1,5 +1,5 @@
 #!/usr/bin/env nix eval -f
-{config, pkgs, lib, var, ...}: {
+{config, pkgs, lib, ...}: {
     services.fluidsynth = {
         enable = true;
         soundFont = "${pkgs.soundfont-fluid}/share/sounds/sf2/Arachno.sf2";

@@ -1,5 +1,5 @@
 #!/usr/bin/env nix eval -f
-{config, pkgs, lib, var, ...}: {
+{config, pkgs, lib, ...}: {
 
     ## Hosts settings
     networking.hostName = "ultima"; #TWEAKABLE: Replace "ultima" with your desired hostname.

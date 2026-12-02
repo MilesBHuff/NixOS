@@ -1,5 +1,5 @@
 #!/usr/bin/env nix eval -f
-{config, pkgs, lib, var, ...}:
+{config, pkgs, lib, ...}:
 
 let
     ## For CPU-heavy software (mostly compression, encryption, and math libraries), compiling from source is preferred over packages *if* compiling them plus their dependents does not take too long *and* any obviated upstream packages do not do PGO.
@@ -156,14 +156,14 @@ let
     ];
 in {
     nixpkgs.config.allowUnfree = true;
-    environment.systemPackages = with pkgs; packages;
+    environment.systemPackages = map (name: pkgs.${name}) packages;
 
     services.flatpak.enable = true;
     system.activationScripts.flatpakSetup = {
         text = "${pkgs.flatpak}/bin/flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo";
     };
     system.activationScripts.flatpakApps = {
-        text = "${pkgs.flatpak}/bin/flatpak install -y --noninteractive flathub ${builtins.concatStringsSep " \\\n " flatpakApps}";
+        text = "${pkgs.flatpak}/bin/flatpak install -y --noninteractive flathub ${builtins.concatStringsSep " \\\n " flatpaks}";
     };
 
     services.snapd.enable = true;

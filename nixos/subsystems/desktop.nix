@@ -1,6 +1,6 @@
 #!/usr/bin/env nix eval -f
 ## https://nixos.wiki/wiki/KDE
-{config, pkgs, lib, var, ...}: {
+{config, pkgs, lib, ...}: {
     # services.xserver.enable = true; ## Shouldn't need if using a Wayland session.
 
     services.displayManager = {

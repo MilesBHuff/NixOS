@@ -1,12 +1,12 @@
 #!/usr/bin/env nix eval -f
-{config, pkgs, lib, var, ...}: {
-    disko.devices = {
+{config, pkgs, lib, ...}: {
+    disko.devices = let
 
         ################################################################################
         ## DRIVE LAYOUTS                                                              ##
         ################################################################################
 
-        let diskContents = {
+        diskContents = {
             type = "gpt";
             partitions = {
                 esp = {
@@ -28,7 +28,8 @@
                     };
                 };
             };
-        }; in
+        };
+    in {
         disk = {
             "0" = {
                 type = "disk";

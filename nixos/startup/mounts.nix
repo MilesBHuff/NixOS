@@ -1,5 +1,5 @@
 #!/usr/bin/env nix eval -f
-{config, pkgs, lib, var, ...}: {
+{config, pkgs, lib, ...}: {
 
     ## Drives that are primarily or totally dedicated to ZFS should have Linux's default I/O scheduler disabled, since they have their own built-in.
     #TODO: Dynamically populate the relevant disks.
@@ -47,7 +47,7 @@
         };
         "/boot" = {
             depends = [ "/" ];
-            device = "/nix-pool/system/boot";
+            device = "nix-pool/system/boot";
             fsType = "zfs";
             options = [ "lazytime" ];
         };
@@ -59,7 +59,7 @@
         };
         "/nix" = {
             depends = [ "/" ];
-            device = "/nix-pool/nix";
+            device = "nix-pool/nix";
             fsType = "zfs";
             options = [ "lazytime" ];
         };
@@ -70,19 +70,19 @@
 
         "/.persist" = {
             depends = [ "/" ];
-            device = "/nix-pool/persist";
+            device = "nix-pool/persist";
             fsType = "zfs";
             options = [ "lazytime" ];
         };
         "/srv" = {
             depends = [ "/" ];
-            device = "/nix-pool/persist/srv";
+            device = "nix-pool/persist/srv";
             fsType = "zfs";
             options = [ "lazytime" ];
         };
         "/home" = {
             depends = [ "/" ];
-            device = "/nix-pool/persist/home";
+            device = "nix-pool/persist/home";
             fsType = "zfs";
             options = [ "lazytime" ];
         };
