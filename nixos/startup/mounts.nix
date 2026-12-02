@@ -1,13 +1,6 @@
 #!/usr/bin/env nix eval -f
 {config, pkgs, lib, ...}: {
 
-    ## Drives that are primarily or totally dedicated to ZFS should have Linux's default I/O scheduler disabled, since they have their own built-in.
-    #TODO: Dynamically populate the relevant disks.
-    services.udev.extraRules = ''
-        ACTION=="add|change", KERNEL=="nvme0n1", ATTR{queue/scheduler}="noop"
-        ACTION=="add|change", KERNEL=="nvme1n1", ATTR{queue/scheduler}="noop"
-    '';
-
     ## We're using `zfs-mount-generator`.
     systemd.services.zfs-mount.enable = false;
 
@@ -20,7 +13,7 @@
         ################################################################################
 
         "/" = {
-            device = "nix-pool/system";
+            device = "sys-pool/system";
             fsType = "zfs";
             options = [ "lazytime" ];
         };
@@ -43,26 +36,20 @@
             device = "/dev/md/esp";
             fsType = "vfat";
             options = [
-                "iocharset=utf8" "tz=UTC" ## Will not be used by Windows, so making it maximally Linux-friendly.
+                "utf8=1" "tz=UTC" ## Will not be used by Windows, so making it maximally Linux-friendly.
                 "sync" "flush" ## FAT has no journalling, so all writes should be done synchronously to help ensure data integrity.  Write issues here can prevent booting!
                 "lazytime" "noatime"
             ];
         };
-        "/boot" = {
-            depends = [ "/" ];
-            device = "nix-pool/system/boot";
-            fsType = "zfs";
-            options = [ "lazytime" ];
-        };
         "/var" = {
             depends = [ "/" ];
-            device = "nix-pool/system/var";
+            device = "sys-pool/system/var";
             fsType = "zfs";
             options = [ "lazytime" ];
         };
         "/nix" = {
             depends = [ "/" ];
-            device = "nix-pool/nix";
+            device = "sys-pool/nix";
             fsType = "zfs";
             options = [ "lazytime" ];
         };
@@ -73,19 +60,19 @@
 
         "/.persist" = {
             depends = [ "/" ];
-            device = "nix-pool/persist";
+            device = "sys-pool/persist";
             fsType = "zfs";
             options = [ "lazytime" ];
         };
         "/srv" = {
             depends = [ "/" ];
-            device = "nix-pool/persist/srv";
+            device = "sys-pool/persist/srv";
             fsType = "zfs";
             options = [ "lazytime" ];
         };
         "/home" = {
             depends = [ "/" ];
-            device = "nix-pool/persist/home";
+            device = "sys-pool/persist/home";
             fsType = "zfs";
             options = [ "lazytime" ];
         };
