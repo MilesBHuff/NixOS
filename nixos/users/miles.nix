@@ -1,7 +1,7 @@
 #!/usr/bin/env nix eval -f
 #NOTE: You need to manually set a password for this user with `passwd`.
-{config, pkgs, lib, ...}: {
-    users.users.miles = {
+{config, pkgs, lib, template, ...}: {
+    users.users.${template.username} = {
         description = "Miles B Huff";
         isNormalUser = true;
         extraGroups = [
@@ -12,6 +12,6 @@
     };
     services.displayManager.autoLogin = {
         enable = true;
-        user = "miles";
+        user = template.username;
     };
 }

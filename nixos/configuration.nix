@@ -1,34 +1,39 @@
 #!/usr/bin/env nix eval -f
 {config, pkgs, lib, ...}: {
-    system.stateVersion = "24.05"; ## The version of NixOS you are using.
+    system.stateVersion = "26.11";
     imports = [
+
+        ## Fundamentals
         ./initializations.nix
         ./hardware-configuration.nix ## Run `nixos-generate-config` to update this file.
 
+        ## Pre-install configs
         "./subsystems/localization.nix"
         "./subsystems/time.nix"
         "./subsystems/networking.nix"
-        "./subsystems/audio/service.nix"
-        "./subsystems/audio/midi.nix"
-        "./subsystems/audio/playback.nix"
-        "./subsystems/printing.nix"
-        "./subsystems/desktop.nix"
-        "./subsystems/packages.nix"
 
+        ## Drive provisioning
         ./startup/format.nix
         ./startup/mounts.nix ## Overrides `hardware-configuration.nix`.  Comment to not override.
         ./startup/boot.nix
 
+        ## Initial user creation
         ./users/miles.nix
 
+        ## Swap configuration
+        ./units/swap.nix
         ./actions/hibernate.nix
-        ./actions/restart.nix
 
-        ./units/antivirus.nix
-        ./units/defragment.nix
+        ## Drive configuration
         ./units/rotational-settings.nix
         ./units/scrub.nix
         ./units/snapshots.nix
-        ./units/swap.nix
-    ];
+        ./units/defragment.nix
+
+        ## Core daemons and such
+        ./actions/restart.nix
+        ./units/antivirus.nix
+
+        ## System-specific imports
+    ] ++ template.imports;
 }

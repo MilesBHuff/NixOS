@@ -1,8 +1,8 @@
 #!/usr/bin/env nix eval -f
-{config, pkgs, lib, ...}: {
+{config, pkgs, lib, template, ...}: {
 
     ## Hosts settings
-    networking.hostName = "ultima"; #TWEAKABLE: Replace "ultima" with your desired hostname.
+    networking.hostName = template.hostname;
     #TODO: Define `/etc/hosts`
 
     ## Ability to network
