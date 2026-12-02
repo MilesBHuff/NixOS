@@ -18,7 +18,7 @@
         ./startup/boot.nix
 
         ## Initial user creation
-        ./users/miles.nix
+        ./units/user.nix
 
         ## Swap configuration
         ./units/swap.nix

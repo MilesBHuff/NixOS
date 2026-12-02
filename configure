@@ -1,0 +1,17 @@
+#!/bin/bash
+echo 'Please use lowercase alphanumerics without special characters.'
+read -rp 'Template: ' TEMPLATE_NAME
+read -rp 'Hostname: ' HOST_NAME
+read -rp 'Username: ' USER_NAME
+read -rp 'User description: ' USER_DESC
+cat > ./nixos/instance.nix <<EOF
+{
+    template = "${TEMPLATE_NAME}";
+    hostname = "${HOST_NAME}";
+    user = {
+        name = "${USER_NAME}";
+        description = "${USER_DESC}";
+    };
+}
+EOF
+exit 0

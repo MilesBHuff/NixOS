@@ -1,6 +1,5 @@
 {
-    hostname = "aetherius";
-    username = "miles";
+    headless = true;
 
     imports = [
     ];

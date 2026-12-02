@@ -1,6 +1,5 @@
 {
-    hostname = "duat";
-    username = "miles";
+    headless = true;
 
     imports = [
     ];

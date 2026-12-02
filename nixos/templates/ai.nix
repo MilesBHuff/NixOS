@@ -1,6 +1,5 @@
 {
-    hostname = "morpheus";
-    username = "miles";
+    headless = true;
 
     imports = [
     ];

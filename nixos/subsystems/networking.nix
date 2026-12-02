@@ -1,8 +1,8 @@
 #!/usr/bin/env nix eval -f
-{config, pkgs, lib, template, ...}: {
+{config, pkgs, lib, instance, ...}: {
 
     ## Hosts settings
-    networking.hostName = template.hostname;
+    networking.hostName = instance.hostname;
     #TODO: Define `/etc/hosts`
 
     ## Ability to network
